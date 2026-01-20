@@ -28,8 +28,8 @@ parser.add_argument('--result_dir', type=str, default=f"/root/autodl-tmp/ACVTT_r
 parser.add_argument('--run_name', type=str, default="msd_spleen_stage1", help=f'run name')
 parser.add_argument('--split_file', type=str, default=f"/root/autodl-tmp/ACVTT_run/clean_splits.json", help=f'result directory')
 parser.add_argument('--do_fusion', type=str2bool, default=False, help=f'if do fusion of cor/sag results')
-parser.add_argument('--fusion_data_dir', type=str, default=f"/root/autodl-tmp/ACVTT_run/outputs/res_fusion", help='fusion dataset directory ')
-# 在 parser.add_argument 部分添加
+parser.add_argument('--fusion_data_dir', type=str, default=f"/root/autodl-tmp/ACVTT_run/outputs/fusion_data", help='fusion dataset directory ')
+parser.add_argument('--save_fusion_data', type=str2bool, default=False, help='if save fusion npy to fusion_data_dir')
 parser.add_argument('--batch_size', type=int, default=4, help='batch size')
 parser.add_argument('--model', type=str, default="UNet", help=f'model class file name in "models"')
 parser.add_argument('--loss_func', type=str, default='L1Loss', help=f'loss function')
@@ -144,7 +144,7 @@ parser.add_argument('--not_eval_inter_hr', type=bool, default=False, help=f'if n
 parser.add_argument('--load_model', type=bool, default=False, help=f'if load model')
 parser.add_argument('--pretrained', type=bool, default=False, help=f'if model pretrained')
 parser.add_argument('--pretrained_model', type=str, default='base_nCh64_ep11000_rfn_skip', help=f'pretrained model run name')
-parser.add_argument('--model_name', type=str, default='model_0.pt', help=f'model name')
+parser.add_argument('--model_name', type=str, default='model_200.pt', help=f'model name')
 parser.add_argument('--freeze_pretrained', type=bool, default=False, help=f'if freeze model pretrained')
 parser.add_argument('--unfreeze_decoder', type=bool, default=False, help=f'if unfreeze decoder')
 

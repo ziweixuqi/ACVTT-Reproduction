@@ -15,6 +15,7 @@ class DataWriter:
         for key, value in data.items():
             for idx, metric in enumerate(value):
                 self.writer.add_scalar(f'{tag}/{key}_{idx}', metric, epoch)
+        self.writer.flush()
         pass
 
     def visualize(self, image, file_name='img_hr', folder_name='../images', run_name='exp', case='000', data_range=(-1024, 2048), clip_range=(-40, 300)):
@@ -32,5 +33,3 @@ class DataWriter:
         with open(os.path.join(self.result_dir, self.run_name, f'metrics_{epoch}.json'),'w') as f:
             for item in data:
                 json.dump(item, f, ensure_ascii=False, indent=4)
-
-

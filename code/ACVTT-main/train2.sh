@@ -1,0 +1,14 @@
+python scripts/train2.py \
+  --dataset MSD \
+  --model ACVTT \
+  --do_fusion True \
+  --long_skip True \
+  --run_name msd_spleen_stage2 \
+  --load_model True \
+  --pretrained True \
+  --pretrained_model msd_spleen_stage1 \
+  --model_name model_200.pt \
+  --scale 5 \
+  --lr 1e-5 \
+  --last_epoch 300 \
+  --batch_size 2

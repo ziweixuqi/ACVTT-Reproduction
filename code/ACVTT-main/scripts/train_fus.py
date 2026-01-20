@@ -28,6 +28,7 @@ parser.add_argument('--run_name', type=str, default="msd_spleen_stage2", help=f'
 parser.add_argument('--split_file', type=str, default=f"/root/autodl-tmp/ACVTT_run/clean_splits.json", help=f'result directory')
 parser.add_argument('--do_fusion', type=str2bool, default=True, help=f'if do fusion of cor/sag results')
 parser.add_argument('--fusion_data_dir', type=str, default=f"/root/autodl-tmp/ACVTT_run/outputs/fusion_data", help='fusion dataset directory ')
+parser.add_argument('--save_fusion_data', type=str2bool, default=False, help='if save fusion npy to fusion_data_dir')
 # 在 parser.add_argument 部分添加
 parser.add_argument('--batch_size', type=int, default=2, help='batch size')
 parser.add_argument('--model', type=str, default="ACVTT", help=f'model class file name in "models"')
@@ -140,7 +141,7 @@ parser.add_argument('--plot_metric', type=bool, default=False, help=f'if plot me
 parser.add_argument('--not_eval_border', type=bool, default=True, help=f'if not evaluate border')
 parser.add_argument('--not_eval_inter_hr', type=bool, default=False, help=f'if not evaluate border')
 
-parser.add_argument('--load_model', type=bool, default=True, help=f'if load model')
+parser.add_argument('--load_model', type=bool, default=False, help=f'if load model')
 parser.add_argument('--pretrained', type=bool, default=False, help=f'if model pretrained')
 parser.add_argument('--pretrained_model', type=str, default='base_nCh64_ep11000_rfn_skip', help=f'pretrained model run name')
 parser.add_argument('--model_name', type=str, default='model_200.pt', help=f'model name')

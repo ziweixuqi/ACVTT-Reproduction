@@ -65,9 +65,11 @@ class RPLHRCT(Dataset):
 
         img_hr = np.load(os.path.join(self.data_dir, self.mode, '1mm', case), mmap_mode='r')
         img_hr = np.transpose(img_hr)
+        img_hr = img_hr.astype(np.float32)
 
         if self.do_fusion:
             img_lr = np.load(os.path.join(self.fusion_data_dir, self.mode, case), mmap_mode='r')
+            img_lr = img_lr.astype(np.float32)
         else:
             img_lr = np.load(os.path.join(self.data_dir, self.mode, '5mm', case), mmap_mode='r')
             img_lr = np.transpose(img_lr)
@@ -137,7 +139,11 @@ class RPLHRCT(Dataset):
         return data
 
     def get_ref_axial_slices(self, data, z_s, slices=None):
-        d, h, w = data['img_lr'].shape
+        if len(data['img_lr'].shape) == 4:  # 融合数据
+            _, d, h, w = data['img_lr'].shape
+        else:  # 非融合数据
+            d, h, w = data['img_lr'].shape
+
 
         slice_ref = []
         for i in range(self.num_ref_slices):
@@ -159,7 +165,12 @@ class RPLHRCT(Dataset):
             y_e = y_s + self.patch_size
             x_e = x_s + self.patch_size
 
-            slice_ax = data['img_lr'][z, y_s:y_e, x_s:x_e].copy()
+            
+            if len(data['img_lr'].shape) == 4:  # 融合数据
+                slice_ax = data['img_lr'][:, z, y_s:y_e, x_s:x_e].copy()
+            else:  # 非融合数据
+                slice_ax = data['img_lr'][z, y_s:y_e, x_s:x_e].copy()
+
             slice_ref.append(slice_ax)
 
         if self.append_orig_hr_ref:
@@ -183,7 +194,9 @@ class RPLHRCT(Dataset):
         slice_hr = np.expand_dims(slice_hr, 0)
 
         slice_dict = {'slice_hr': slice_hr,
-                      'slice_lr': slice_lr}
+              'slice_lr': slice_lr,
+              'z_s': z}  # 添加 z_s
+
         return slice_dict
 
     def get_cor_slice(self, data):

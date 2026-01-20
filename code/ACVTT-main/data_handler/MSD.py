@@ -61,8 +61,11 @@ class MSD(Dataset):
         with open(self.split_file, 'r') as file:
             splits_dct = json.load(file)
 
-        if self.mode in ['val', 'test']:
-            case_ids = splits_dct['test']
+        if self.mode == 'val':
+           case_ids = splits_dct.get('val', splits_dct['test'])
+        elif self.mode == 'test':
+           case_ids = splits_dct['test']
+
         elif self.mode == 'train':
             case_ids = splits_dct['train']
         else:
@@ -77,8 +80,11 @@ class MSD(Dataset):
         img_hr = np.load(os.path.join(self.data_dir, case, 'imaging_1mm.npy'), mmap_mode='r')
 
         if self.do_fusion:
-            img_lr = np.load(os.path.join(self.fusion_data_dir, self.mode, f"{case.split('.')[0]}.npy"), mmap_mode='r')
-            img_hr = img_hr[:img_lr.shape[1]]
+           fusion_path = os.path.join(self.fusion_data_dir, self.mode, f"{case.split('.')[0]}.npy")
+           if self.mode == 'val' and (not os.path.exists(fusion_path)):
+                fusion_path = os.path.join(self.fusion_data_dir, 'test', f"{case.split('.')[0]}.npy")
+           img_lr = np.load(fusion_path, mmap_mode='r')
+           img_hr = img_hr[:img_lr.shape[1]]
         else:
             # build LR volume for stage1 (no fusion)
             img_lr = img_hr[::self.scale]
@@ -134,16 +140,6 @@ class MSD(Dataset):
             slice_ref = np.vstack(slice_ref)
             slices['slice_ref'] = slice_ref
         slices.pop('z_s', None)
-        # --- ensure slice_lr has 2 channels when do_fusion ---
-        try:
-            import torch
-            if self.do_fusion and ('slice_lr' in data):
-                sl = data['slice_lr']
-                # torch tensor: (B,1,H,W) -> (B,2,H,W)
-                if torch.is_tensor(sl) and sl.dim()==4 and sl.size(1)==1:
-                    data['slice_lr'] = sl.repeat(1, 2, 1, 1)
-        except Exception:
-            pass
         return slices
 
     def get_test_data(self, data):

@@ -128,13 +128,7 @@ class ACVTT(nn.Module):
         else:
             lr_up = nn.functional.interpolate(data['slice_lr'], data['slice_hr'].shape[-2:], mode='bilinear',
                                               align_corners=True)
-            # --- auto-fix channel mismatch for fusion ---
-            if self.do_fusion and (not self.cat_feat) and (lr_up.shape[1] == 1):
-                lr_up = lr_up.repeat(1, 2, 1, 1)
             slice_ref = data['slice_ref']
-            # --- auto-fix slice_ref channel mismatch for fusion ---
-            if self.do_fusion and (not self.cat_feat) and (slice_ref.shape[1] == 1):
-                slice_ref = slice_ref.repeat(1, 2, 1, 1)
         # if output upsampled lr
         if self.output_lr_up:
             if self.do_fusion:
@@ -149,9 +143,6 @@ class ACVTT(nn.Module):
             h, w = x.shape[-2:]
             x = x.view(1, -1, h, w)
         else:
-            # --- patch: make lr_up 2-channel if needed ---
-            if lr_up.dim() == 4 and lr_up.size(1) == 1:
-                lr_up = lr_up.repeat(1, 2, 1, 1)
             x = self.first_conv(lr_up)
 
         init_feat = x
@@ -163,16 +154,22 @@ class ACVTT(nn.Module):
 
         # reference features
         ref_enc_list = []
-        if self.shared_ref_enc:
-            y = self.first_conv(slice_ref)
-            for i, module in enumerate(self.encoder):
-                y = module(y)
-                ref_enc_list.append(y)
-        else:
-            y = self.ref_first_conv(slice_ref)
-            for i, module in enumerate(self.ref_encoder):
-                y = module(y)
-                ref_enc_list.append(y)
+        if slice_ref is not None:
+            # Handle channel mismatch: if do_fusion and slice_ref is 1-channel, expand to 2-channel
+            if self.do_fusion and (not self.cat_feat) and (slice_ref.shape[1] == 1):
+                slice_ref = slice_ref.repeat(1, 2, 1, 1)
+            
+            if self.shared_ref_enc:
+                y = self.first_conv(slice_ref)
+                for i, module in enumerate(self.encoder):
+                    y = module(y)
+                    ref_enc_list.append(y)
+            else:
+                y = self.ref_first_conv(slice_ref)
+                for i, module in enumerate(self.ref_encoder):
+                    y = module(y)
+                    ref_enc_list.append(y)
+
 
         # pre transfer
         if self.pre_transfer:
@@ -342,10 +339,13 @@ class ACVTT(nn.Module):
         _, _, d, h, w = lr_up.shape
         out_dict = {'out_avg': torch.zeros((1, 1, d, h, w), device='cuda')}
 
+        # get reference slices
+        slice_ref = self.get_ref_slice(lr_up)
+
         # axial slices
         progress_bar = tqdm(range(lr_up.shape[-3]), desc='axial iter', leave=False)
         for i in progress_bar:
-            out_dict['out_avg'][..., i, :, :] = self.forward(lr_up[..., i, :, :], pre_upsampled=True)['out']
+            out_dict['out_avg'][..., i, :, :] = self.forward(lr_up[..., i, :, :], slice_ref, pre_upsampled=True)['out']
 
         # un-pad images
         self.unpad_images(out_dict, padding)
@@ -451,4 +451,3 @@ class ACVTT(nn.Module):
             (_, _, d, h, w) = data[key].shape
             data[key] = data[key][..., :d - pad_d, :h - pad_h, :w - pad_w]
         pass
-

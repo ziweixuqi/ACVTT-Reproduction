@@ -1,11 +1,8 @@
 # ACVTT Project Git Ignore Rules
 # 数据文件夹（太大，不上传）
 datasets/
-outputs/
 checkpoints/
 logs/
-results/
-fusion_data/
 .ipynb_checkpoints/
 
 # 大文件/模型文件
@@ -93,3 +90,7 @@ htmlcov/
 # Jupyter Notebook
 .ipynb_checkpoints/
 *.ipynb_checkpoints
+
+# ignore generated
+outputs/
+RPLHR-CT_training/

@@ -59,7 +59,12 @@ class ConvBlock(nn.Module):
     def forward(self, x, y=None):
         if self.up_sample:
             x = self.upsampling_op(x)
+        # 添加尺寸匹配逻辑
+            if y is not None and x.shape[-2:] != y.shape[-2:]:
+                x = F.interpolate(x, size=y.shape[-2:], mode='bilinear', align_corners=False)
             x = torch.cat([x, y], dim=1)
+
+
 
         if self.do_residual:
             if self.down_sample:
@@ -412,3 +417,4 @@ def zero_module(module):
         p.detach().zero_()
     return module
 
+    return module

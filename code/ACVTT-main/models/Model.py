@@ -14,6 +14,8 @@ class Model:
         self.result_dir = args.result_dir
         self.run_name = args.run_name
         self.do_fusion = args.do_fusion
+        self.fusion_data_dir = args.fusion_data_dir
+        self.save_fusion_data = args.save_fusion_data
         self.save_test_image = args.save_test_image
         self.save_test_npy = args.save_test_npy
         self.model_name = args.model_name
@@ -51,6 +53,7 @@ class Model:
         # loss, metric dict
         self.loss_dict = {}
         self.metric_dict = {}
+        self.save_npy = self._save_npy
         pass
 
     def init_train_mode(self):
@@ -136,7 +139,7 @@ class Model:
         if self.save_test_image:
             self.save_image(output['out_avg'], data['case'][0])
 
-        if self.save_test_npy:
+        if self.save_test_npy or self.save_fusion_data:
             self.save_npy(output, data['case'][0], tag)
 
         # compute metrics
@@ -247,12 +250,15 @@ class Model:
         nib.save(nib.Nifti1Image(img.astype(np.float32), affine=affine),
                  os.path.join(self.result_dir, self.run_name, model_name, f'{case}.nii.gz'))
         pass
-
-    def save_npy(self, img, case=None, tag=''):
+    def _save_npy(self, img, case=None, tag=''):
         img_cat = np.concatenate([img['out_cor'], img['out_sag']]).squeeze()
-        model_name = self.model_name.split('.')[0]
-        os.makedirs(os.path.join(self.result_dir, self.run_name, model_name, tag), exist_ok=True)
-        np.save(os.path.join(self.result_dir, self.run_name, model_name, tag, case), img_cat.astype(np.float16))
+        if self.save_fusion_data:
+            os.makedirs(os.path.join(self.fusion_data_dir, tag), exist_ok=True)
+            np.save(os.path.join(self.fusion_data_dir, tag, case), img_cat.astype(np.float16))
+        else:
+            model_name = self.model_name.split('.')[0]
+            os.makedirs(os.path.join(self.result_dir, self.run_name, model_name, tag), exist_ok=True)
+            np.save(os.path.join(self.result_dir, self.run_name, model_name, tag, case), img_cat.astype(np.float16))
         pass
 
     def show_data(self, data):
